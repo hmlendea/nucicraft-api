@@ -38,7 +38,7 @@ Source code remains authoritative. Use the corpus to select the correct source s
 | [Data Model](data-model.md) | Requests, responses, service models, data objects, configuration models, fields, relationships, defaults, mappings, and null semantics. |
 | [Interfaces And Contracts](interfaces.md) | All 39 HTTP actions, internal service contracts, repository and filesystem contracts, outbound protocols, and compatibility. |
 | [Configuration](configuration.md) | Sources, precedence, every key and default, environment forms, consumers, validation timing, restart, and secret handling. |
-| [External Dependencies And Integrations](integrations.md) | Filesystem, Universal Name Generator, Minecraft status, Nuci packages, release helper, failures, lifecycle, and substitution. |
+| [External Dependencies And Integrations](integrations.md) | Filesystem, geolocation provider, Universal Name Generator, Minecraft status, Nuci packages, release helper, failures, lifecycle, and substitution. |
 | [State And Persistence](state-and-persistence.md) | State inventory, store topology, transitions, save boundaries, consistency, caches, distributed limits, backup, and migration. |
 | [Error Handling And Resilience](error-handling.md) | Error taxonomy, validation, translation, network and persistence failures, retries, fallback, cleanup, partial failure, and idempotency. |
 | [Security Model](security.md) | Trust boundaries, authentication, authorisation, secrets, sensitive data, network and storage security, attack surfaces, and assumptions. |

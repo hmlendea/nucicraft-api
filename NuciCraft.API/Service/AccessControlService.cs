@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Http;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,7 +8,7 @@ using System.Threading.Tasks;
 using NuciDAL.Repositories;
 
 using NuciLog.Core;
-using NuciWeb.HTTP;
+using NuciWeb.Geolocation;
 
 using NuciCraft.API.Configuration;
 using NuciCraft.API.DataAccess.DataObjects;
@@ -29,8 +27,6 @@ namespace NuciCraft.API.Service
 
         private static string AnonymisationServiceMessage => "Access is not permitted via any anonymisation service.";
 
-        private static string SuccessfulGeolocationStatus => "success";
-
         private static string BuildBannedIpAddressMessage(string serverName) => $"This IP address is banned on {serverName}";
 
         private static string BuildBannedIpAddressOfUserMessage(string serverName) => $"This IP address is associated with a user banned on {serverName}";
@@ -45,7 +41,7 @@ namespace NuciCraft.API.Service
             return $"This user is banned. {banReason}";
         }
 
-        private readonly HttpClient httpClient;
+        private readonly IGeolocationLookup geolocationLookup;
         private readonly AccessControlSettings settings;
         private readonly ServerSettings serverSettings;
         private readonly IAnonymisationServiceDetectorFactory anonymisationServiceDetectorFactory;
@@ -57,37 +53,22 @@ namespace NuciCraft.API.Service
             ServerSettings serverSettings,
             IAnonymisationServiceDetectorFactory anonymisationServiceDetectorFactory,
             IFileRepository<PlayerDataObject> playerRepository,
-            ILogger logger)
-            : this(
-                settings,
-                serverSettings,
-                anonymisationServiceDetectorFactory,
-                playerRepository,
-                logger,
-                HttpClientCreator.Create())
-        {
-        }
-
-        public AccessControlService(
-            AccessControlSettings settings,
-            ServerSettings serverSettings,
-            IAnonymisationServiceDetectorFactory anonymisationServiceDetectorFactory,
-            IFileRepository<PlayerDataObject> playerRepository,
             ILogger logger,
-            HttpClient httpClient)
+            IGeolocationLookup geolocationLookup)
         {
             ArgumentNullException.ThrowIfNull(settings);
             ArgumentNullException.ThrowIfNull(serverSettings);
             ArgumentNullException.ThrowIfNull(anonymisationServiceDetectorFactory);
             ArgumentNullException.ThrowIfNull(playerRepository);
             ArgumentNullException.ThrowIfNull(logger);
+            ArgumentNullException.ThrowIfNull(geolocationLookup);
 
             this.settings = settings;
             this.serverSettings = serverSettings;
             this.anonymisationServiceDetectorFactory = anonymisationServiceDetectorFactory;
             this.playerRepository = playerRepository;
             this.logger = logger;
-            this.httpClient = httpClient;
+            this.geolocationLookup = geolocationLookup;
         }
 
         public Task<IpCheckResult> CheckIpAsync(CheckIpRequest request)
@@ -223,9 +204,9 @@ namespace NuciCraft.API.Service
             string ipAddress,
             CancellationToken cancellationToken)
         {
-            GeolocationData? geolocationData = await GetGeolocationData(ipAddress, cancellationToken);
+            GeolocationResult geolocationResult = await geolocationLookup.GetGeolocation(ipAddress, cancellationToken);
 
-            if (geolocationData is null || !IsSuccessfulGeolocationStatus(geolocationData.Status))
+            if (!geolocationResult.IsSuccessful)
             {
                 return new IpCheckResult
                 {
@@ -235,7 +216,7 @@ namespace NuciCraft.API.Service
                 };
             }
 
-            string countryCode = geolocationData.CountryCode;
+            string countryCode = geolocationResult.CountryCode;
 
             if (IsDeniedCountry(countryCode))
             {
@@ -273,9 +254,6 @@ namespace NuciCraft.API.Service
             };
         }
 
-        private static bool IsSuccessfulGeolocationStatus(string status)
-            => string.Equals(status, SuccessfulGeolocationStatus, StringComparison.OrdinalIgnoreCase);
-
         private bool IsDeniedCountry(string countryCode)
             => Array.Exists(
                 settings.DeniedCountries,
@@ -303,18 +281,6 @@ namespace NuciCraft.API.Service
             => players.Any(player =>
                 player.IsBanned &&
                 string.Equals(player.LastIpAddress, ipAddress, StringComparison.Ordinal));
-
-        private async Task<GeolocationData?> GetGeolocationData(string ipAddress, CancellationToken cancellationToken)
-        {
-            string url = $"{settings.GeolocationApiUrl}{ipAddress}?fields=status,countryCode,country";
-
-            using HttpResponseMessage response = await httpClient.GetAsync(url, cancellationToken);
-            response.EnsureSuccessStatusCode();
-
-            string json = await response.Content.ReadAsStringAsync(cancellationToken);
-
-            return JsonSerializer.Deserialize<GeolocationData>(json);
-        }
 
         private async Task<bool> IsAnonymisationServiceDetected(string ipAddress, CancellationToken cancellationToken)
         {

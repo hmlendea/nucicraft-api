@@ -303,7 +303,6 @@ ZoneType:
 - [Coordinates.cs](../NuciCraft.API/Service/Models/Coordinates.cs)
 - [Country.cs](../NuciCraft.API/Service/Models/Country.cs)
 - [Gender.cs](../NuciCraft.API/Service/Models/Gender.cs)
-- [GeolocationData.cs](../NuciCraft.API/Service/Models/GeolocationData.cs)
 - [Home.cs](../NuciCraft.API/Service/Models/Home.cs)
 - [Item.cs](../NuciCraft.API/Service/Models/Item.cs)
 - [IpCheckResult.cs](../NuciCraft.API/Service/Models/IpCheckResult.cs)

@@ -16,6 +16,8 @@ using NuciLog.Core;
 
 using NUnit.Framework;
 
+using NuciWeb.Geolocation;
+
 namespace NuciCraft.API.UnitTests.Service
 {
     [TestFixture]
@@ -61,7 +63,13 @@ namespace NuciCraft.API.UnitTests.Service
                 serverSettings,
                 factory.Object,
                 playerRepository.Object,
-                logger.Object);
+                logger.Object,
+                new GeolocationLookup(
+                    new GeolocationSettings
+                    {
+                        ApiUrl = settings.GeolocationApiUrl
+                    },
+                    new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"status":"success","countryCode":"US","country":"United States"}""") }))));
         }
 
         [Test]

@@ -12,6 +12,8 @@ using NuciLog.Core;
 
 using NUnit.Framework;
 
+using NuciWeb.Geolocation;
+
 using NuciCraft.API.Configuration;
 using NuciCraft.API.DataAccess.DataObjects;
 using NuciCraft.API.Requests;
@@ -82,7 +84,7 @@ namespace NuciCraft.API.UnitTests.Service
                 factory.Object,
                 playerRepository.Object,
                 logger.Object,
-                new HttpClient(new RoutingHandler(geolocationHandler, anonymisationHandler)));
+                CreateGeolocationLookup(geolocationHandler));
         }
 
         [Test]
@@ -537,7 +539,7 @@ namespace NuciCraft.API.UnitTests.Service
                 factory.Object,
                 playerRepository.Object,
                 logger.Object,
-                new HttpClient(new RoutingHandler(geolocation, anonymisationDetection)));
+                CreateGeolocationLookup(geolocation));
         }
 
         [Test]
@@ -560,13 +562,7 @@ namespace NuciCraft.API.UnitTests.Service
                 settings,
                 new HttpClient(new RoutingHandler(geolocationHandler, anonymisationHandler)));
             factory.Setup(f => f.Create()).Returns(detector);
-            service = new AccessControlService(
-                settings,
-                serverSettings,
-                factory.Object,
-                playerRepository.Object,
-                logger.Object,
-                new HttpClient(new RoutingHandler(geolocationHandler, anonymisationHandler)));
+            service = CreateServiceWithHandlers(geolocationHandler, anonymisationHandler);
 
             await service.CheckIpAsync(new CheckIpRequest { IpAddress = "8.8.8.8" });
 
@@ -599,7 +595,7 @@ namespace NuciCraft.API.UnitTests.Service
                 factory.Object,
                 playerRepository.Object,
                 logger.Object,
-                new HttpClient(new RoutingHandler(geolocationHandler, anonymisationHandler)));
+                CreateGeolocationLookup(geolocationHandler));
 
             await service.CheckIpAsync(new CheckIpRequest { IpAddress = "8.8.8.8" });
 
@@ -621,6 +617,14 @@ namespace NuciCraft.API.UnitTests.Service
 
             return string.Empty;
         }
+
+        private IGeolocationLookup CreateGeolocationLookup(StubHttpMessageHandler geolocation)
+            => new GeolocationLookup(
+                new GeolocationSettings
+                {
+                    ApiUrl = settings.GeolocationApiUrl
+                },
+                new HttpClient(geolocation));
 
         private static PlayerDataObject BuildPlayer(string username, bool isBanned) => new()
         {

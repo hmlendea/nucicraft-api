@@ -112,7 +112,7 @@ Consumer type: [AccessControlSettings.cs](../NuciCraft.API/Configuration/AccessC
 |-----|------|-------------------|----------|-------------|
 | `accessControlSettings.deniedCountries` | string[] | See [appsettings.json](../NuciCraft.API/appsettings.json) | No | Checked by `AccessControlService.PerformIpCheck` against geolocation country code. |
 | `accessControlSettings.deniedUsernamePatterns` | string[] | See [appsettings.json](../NuciCraft.API/appsettings.json) | No | Case-sensitive regex patterns checked by `AccessControlService.PerformUsernameCheck`. |
-| `accessControlSettings.geolocationApiUrl` | string | `http://ip-api.com/json/` | No | Base URL for geolocation API calls; IP address and query fields appended. |
+| `accessControlSettings.geolocationApiUrl` | string | `http://ip-api.com/json/` | No | Base URL passed to `NuciWeb.Geolocation`; the package appends the escaped IP address and requested fields. |
 | `accessControlSettings.minimumUsernameLength` | int | `4` | No | Minimum username length enforced by `AccessControlService.PerformUsernameCheck`. |
 | `accessControlSettings.isRegisteredPlayerExemptionEnabled` | bool | `true` | No | When enabled, an IP check that supplies the username of a registered, non-banned player is permitted without the geolocation, denied-country, and anonymisation-service checks. |
 | `accessControlSettings.anonymisationServiceDetection.provider` | string | `proxycheck` | No | Selects the upstream detection provider (`proxycheck` or `funkemunky`). An unsupported value raises `NotSupportedException` when a detector is created. |
@@ -122,7 +122,7 @@ Consumer type: [AccessControlSettings.cs](../NuciCraft.API/Configuration/AccessC
 | `accessControlSettings.anonymisationServiceDetection.cacheDurationHoursWhenNotDetected` | int | `2` | No | Lifetime of a cached detection result that reported no anonymisation service. |
 | `accessControlSettings.anonymisationServiceDetection.cacheDurationHoursForExpiredFallback` | int | `6` | No | Additional retention of an expired detection result, so that it remains available as a fallback when a live refresh fails. |
 
-The geolocation API is called with `fields=status,countryCode,country` appended to the constructed URL. A non-success status or missing country code results in an allowed response (fail-open). Denied country comparison is case-insensitive. Username pattern matching uses `Regex.IsMatch` without `IgnoreCase`.
+`NuciWeb.Geolocation` calls the configured provider with `fields=status,countryCode,country`. A non-success provider status results in an allowed response (fail-open); transport failures propagate. Denied country comparison is case-insensitive. Username pattern matching uses `Regex.IsMatch` without `IgnoreCase`.
 
 ### Registered Player Exemption
 
