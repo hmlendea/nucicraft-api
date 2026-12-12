@@ -37,6 +37,8 @@
 | NuciSecurity.HMAC | 4.1.3 | HMAC order and ignore annotations. |
 | NuciText.Normalisation | 1.0.1 | Registered normaliser utility. |
 | NuciText.Obfuscation | 1.1.1 | Registered obfuscator utility. |
+| NuciWeb.Geolocation | 1.0.0 | IP geolocation lookup and provider response mapping. |
+| NuciWeb.HTTP | 1.7.3 | HTTP client creation for outbound requests. |
 
 Versions are explicit and not centralised through shared package properties.
 

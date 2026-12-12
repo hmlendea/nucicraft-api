@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http;
 
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
@@ -14,6 +15,7 @@ using NuciLog.Core;
 using NuciText.Normalisation;
 using NuciText.Obfuscation;
 
+using NuciWeb.Geolocation;
 using NuciWeb.HTTP;
 
 using NuciCraft.API.Configuration;
@@ -81,6 +83,12 @@ namespace NuciCraft.API
             .AddScoped<IRtpLocationService, RtpLocationService>()
             .AddScoped<IZoneService, ZoneService>()
             .AddScoped<IAccessControlService, AccessControlService>()
+            .AddScoped<IGeolocationLookup>(serviceProvider => new GeolocationLookup(
+                new GeolocationSettings
+                {
+                    ApiUrl = serviceProvider.GetRequiredService<AccessControlSettings>().GeolocationApiUrl
+                },
+                serviceProvider.GetRequiredService<HttpClient>()))
             .AddScoped<IAnonymisationServiceDetectorFactory, AnonymisationServiceDetectorFactory>()
             .AddSingleton<ISignIdGenerator, SignIdGenerator>()
             .AddSingleton<INuciTextNormaliser, NuciTextNormaliser>()

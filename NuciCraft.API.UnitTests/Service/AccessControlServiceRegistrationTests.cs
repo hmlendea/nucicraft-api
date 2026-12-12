@@ -11,6 +11,8 @@ using NuciLog.Core;
 
 using NUnit.Framework;
 
+using NuciWeb.Geolocation;
+
 using NuciCraft.API.Configuration;
 using NuciCraft.API.DataAccess.DataObjects;
 using NuciCraft.API.Requests;
@@ -266,8 +268,16 @@ namespace NuciCraft.API.UnitTests.Service
                 factory.Object,
                 playerRepository.Object,
                 logger.Object,
-                new HttpClient(new RoutingHandler(geolocation, anonymisationDetection)));
+                CreateGeolocationLookup(geolocation));
         }
+
+        private IGeolocationLookup CreateGeolocationLookup(StubHttpMessageHandler geolocation)
+            => new GeolocationLookup(
+                new GeolocationSettings
+                {
+                    ApiUrl = settings.GeolocationApiUrl
+                },
+                new HttpClient(geolocation));
 
         private static PlayerDataObject BuildPlayer(string username, bool isBanned)
         {

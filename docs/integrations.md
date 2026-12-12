@@ -12,6 +12,7 @@
 | Integration | Category | Direction | Required For |
 |-------------|----------|-----------|--------------|
 | JSON filesystem stores | Infrastructure system | Read and write | Startup and every file-backed capability. |
+| Geolocation provider | External service | Outbound HTTP | Country lookup in the IP access-control check. |
 | Universal Name Generator API | External service | Outbound HTTP | Mob-name generation only. |
 | Minecraft Java server | External service | Outbound TCP | Live count in `GET /Server`. |
 | NuciAPI package family | Runtime framework | In-process | Controller processing, envelopes, clients, and middleware. |
@@ -50,6 +51,10 @@ No local encryption at rest or field protection exists. File permissions and sto
 ### Lifecycle And Substitution
 
 Repositories live for the request scope. Services depend on `IFileRepository<T>`, which is the substitution boundary. Replacing NuciDAL requires preserving the used Get, GetAll, Add, Update, Remove, and SaveChanges semantics or revising every service.
+
+## Geolocation Provider
+
+`NuciWeb.Geolocation` sends the IP address to the provider configured by `accessControlSettings.geolocationApiUrl` and returns the provider status, country code, and country name. The API uses the package through `IGeolocationLookup`; transport failures propagate, while unsuccessful provider statuses fail open in `AccessControlService`.
 
 ## Universal Name Generator API
 

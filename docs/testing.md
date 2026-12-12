@@ -163,7 +163,7 @@ In-memory configuration supplies:
 
 Ordinary HTTP integration tests therefore contact neither the filesystem stores nor the internet or Minecraft. The dedicated server-status fixture constructs the real service separately.
 
-The anonymisation caching fixture uses a separate host, [AccessControlApiTestHost.cs](../NuciCraft.API.IntegrationTests/AccessControlApiTestHost.cs), which keeps the real `IAccessControlService` and replaces `HttpClient`, `TimeProvider`, and `ILogger` instead. It configures the same eight isolated store paths beneath its own temporary directory. Its stubbed HTTP handler records every requested URL, so the fixture asserts how many detection requests reached the provider, and its `FakeTimeProvider` advances the clock past the cache lifetime.
+The anonymisation caching fixture uses a separate host, [AccessControlApiTestHost.cs](../NuciCraft.API.IntegrationTests/AccessControlApiTestHost.cs), which keeps the real `IAccessControlService` and replaces `HttpClient`, `TimeProvider`, and `ILogger` instead. The geolocation lookup uses the same managed client and stub handler. It configures the same eight isolated store paths beneath its own temporary directory. Its stubbed HTTP handler records every requested URL, so the fixture asserts how many detection requests reached the provider, and its `FakeTimeProvider` advances the clock past the cache lifetime.
 
 ### Authorised Client
 

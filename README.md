@@ -640,6 +640,7 @@ Releases are produced by the [GitHub Release](.github/workflows/github-release.y
 | `NuciSecurity.HMAC` | 4.1.3 | Runtime | Request/response signing metadata via ordered HMAC fields. |
 | `NuciText.Normalisation` | 1.0.1 | Runtime | Text normalisation utilities. |
 | `NuciText.Obfuscation` | 1.1.1 | Runtime | Text obfuscation utilities. |
+| `NuciWeb.Geolocation` | 1.0.0 | Runtime | IP geolocation lookup and provider response mapping. |
 | `NuciWeb.HTTP` | 1.7.3 | Runtime | HTTP utilities for outbound requests. |
 
 ## ⚙️ GitHub Actions
