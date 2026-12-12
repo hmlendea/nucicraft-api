@@ -75,5 +75,27 @@ namespace NuciCraft.API.IntegrationTests
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
         }
+
+        [TestCase("/rtplocations/random")]
+        [TestCase("/rtplocations/random?biome=forest")]
+        [TestCase("/rtplocations/random?world=overworld")]
+        public async Task GivenNoStoredRtpLocations_WhenReadingRandomly_ThenTheApiReturnsNotFound(string route)
+        {
+            HttpResponseMessage response = await client.GetAsync(route);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
+
+        [TestCase("{}")]
+        [TestCase("{\"biome\":\"forest\"}")]
+        [TestCase("{\"world\":\"overworld\"}")]
+        public async Task GivenIncompleteRtpLocationData_WhenCreatingIt_ThenBadRequestIsReturned(string body)
+        {
+            HttpResponseMessage response = await client.PostAsync(
+                "/rtplocations",
+                body.CreateJsonContent());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        }
     }
 }

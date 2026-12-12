@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -169,6 +170,62 @@ namespace NuciCraft.API.IntegrationTests
                     .CreateJsonContent());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        }
+
+        [Test]
+        public async Task GivenAnItemWithoutAnIdentifier_WhenCreatingIt_ThenAnIdentifierAndDefaultSignIdsAreGenerated()
+        {
+            HttpResponseMessage createResponse = await client.PostAsync(
+                "/items",
+                "{\"minecraftId\":\"Minecraft:Diamond\",\"bukkitId\":\"diamond\"}".CreateJsonContent());
+            HttpResponseMessage getResponse = await client.GetAsync("/items/by-minecraft-id/minecraft:diamond");
+            JsonDocument getDocument = JsonDocument.Parse(await getResponse.Content.ReadAsStringAsync());
+            JsonElement item = getDocument.RootElement.GetProperty("content");
+
+            Assert.That(createResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(Guid.Parse(item.GetProperty("id").GetString()!), Is.Not.EqualTo(Guid.Empty));
+            Assert.That(item.GetProperty("minecraftId").GetString(), Is.EqualTo("minecraft:diamond"));
+            Assert.That(item.GetProperty("bukkitId").GetString(), Is.EqualTo("DIAMOND"));
+            Assert.That(item.GetProperty("signIds").GetArrayLength(), Is.GreaterThan(0));
+        }
+
+        [Test]
+        public async Task GivenAnItem_WhenPatchingIdentifiersWithDifferentCasing_ThenCanonicalCasingIsPersisted()
+        {
+            await client.PostAsync(
+                "/items",
+                "{\"id\":\"diamond\",\"minecraftId\":\"minecraft:diamond\",\"bukkitId\":\"DIAMOND\"}".CreateJsonContent());
+
+            HttpResponseMessage patchResponse = await client.PatchAsync(
+                "/items/diamond",
+                "{\"minecraftId\":\"Minecraft:Emerald\",\"bukkitId\":\"emerald\"}".CreateJsonContent());
+            HttpResponseMessage getResponse = await client.GetAsync("/items/diamond");
+            JsonDocument getDocument = JsonDocument.Parse(await getResponse.Content.ReadAsStringAsync());
+            JsonElement item = getDocument.RootElement.GetProperty("content");
+
+            Assert.That(patchResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(item.GetProperty("minecraftId").GetString(), Is.EqualTo("minecraft:emerald"));
+            Assert.That(item.GetProperty("bukkitId").GetString(), Is.EqualTo("EMERALD"));
+        }
+
+        [TestCase("/items/by-minecraft-id/missing")]
+        [TestCase("/items/by-bukkit-id/MISSING")]
+        [TestCase("/items/by-nucicraft-id/missing")]
+        public async Task GivenAnAbsentItem_WhenReadingItBySelector_ThenNotFoundIsReturned(string route)
+        {
+            HttpResponseMessage response = await client.GetAsync(route);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
+
+        [Test]
+        public async Task GivenAnAbsentItem_WhenPatchingIt_ThenNotFoundIsReturned()
+        {
+            HttpResponseMessage response = await client.PatchAsync(
+                "/items/missing",
+                "{\"bukkitId\":\"DIAMOND\"}".CreateJsonContent());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
         }
     }
 }

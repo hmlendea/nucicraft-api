@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 using NUnit.Framework;
@@ -96,6 +97,63 @@ namespace NuciCraft.API.IntegrationTests
             Assert.That(missingWorldResponse.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             Assert.That(missingTypeResponse.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             Assert.That(mixedBoundsResponse.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        }
+
+        [Test]
+        public async Task GivenAZoneWithReversedCorners_WhenCreatingIt_ThenTheBoundsAreNormalised()
+        {
+            await CreateWorldAndZoneType();
+
+            HttpResponseMessage createResponse = await client.PostAsync(
+                "/zones",
+                "{\"id\":\"cornova\",\"type\":\"city\",\"world\":\"overworld\",\"bounds\":{\"firstCorner\":{\"world\":\"overworld\",\"x\":32,\"y\":128,\"z\":32},\"secondCorner\":{\"world\":\"overworld\",\"x\":0,\"y\":0,\"z\":0}}}"
+                    .CreateJsonContent());
+            HttpResponseMessage getResponse = await client.GetAsync("/zones/cornova");
+            string getBody = await getResponse.Content.ReadAsStringAsync();
+            using JsonDocument document = JsonDocument.Parse(getBody);
+            JsonElement firstCorner = document.RootElement
+                .GetProperty("content")
+                .GetProperty("bounds")
+                .GetProperty("firstCorner");
+
+            Assert.That(createResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(firstCorner.GetProperty("x").GetSingle(), Is.EqualTo(0));
+            Assert.That(firstCorner.GetProperty("y").GetSingle(), Is.EqualTo(128));
+            Assert.That(firstCorner.GetProperty("z").GetSingle(), Is.EqualTo(0));
+        }
+
+        [Test]
+        public async Task GivenAnAbsentZone_WhenReadingIt_ThenNotFoundIsReturned()
+        {
+            HttpResponseMessage response = await client.GetAsync("/zones/missing");
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
+
+        [Test]
+        public async Task GivenAnAbsentZone_WhenDeletingIt_ThenNotFoundIsReturned()
+        {
+            HttpResponseMessage response = await client.DeleteAsync("/zones/missing");
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
+
+        [Test]
+        public async Task GivenAnAbsentZone_WhenPatchingIt_ThenNotFoundIsReturned()
+        {
+            HttpResponseMessage response = await client.PatchAsync(
+                "/zones/missing",
+                "{\"population\":42}".CreateJsonContent());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
+
+        [Test]
+        public async Task GivenMissingZoneCoordinates_WhenSearchingZones_ThenBadRequestIsReturned()
+        {
+            HttpResponseMessage response = await client.GetAsync("/zones/by-coordinates?world=overworld&x=42");
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         }
 
         private async Task CreateWorldAndZoneType()
