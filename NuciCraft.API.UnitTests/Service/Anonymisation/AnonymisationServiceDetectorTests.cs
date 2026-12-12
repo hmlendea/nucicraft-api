@@ -16,7 +16,10 @@ namespace NuciCraft.API.UnitTests.Service.Anonymisation
     {
         private static string IpAddress => "192.0.2.1";
 
-        private static AccessControlSettings BuildSettings(bool cacheEnabled = false)
+        private static AccessControlSettings BuildSettings()
+            => BuildSettings(false);
+
+        private static AccessControlSettings BuildSettings(bool cacheEnabled)
             => new()
             {
                 AnonymisationServiceDetection = new()
