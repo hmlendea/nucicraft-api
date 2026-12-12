@@ -75,5 +75,37 @@ namespace NuciCraft.API.IntegrationTests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
             Assert.That(response.Content.Headers.ContentType!.MediaType, Is.EqualTo("application/problem+json"));
         }
+
+        [TestCase("/countries")]
+        [TestCase("/items")]
+        [TestCase("/players")]
+        [TestCase("/worlds")]
+        [TestCase("/zonetypes")]
+        [TestCase("/zones")]
+        [TestCase("/rtplocations/random?biome=forest&world=overworld")]
+        public async Task GivenAProtectedRoute_WhenTheBearerTokenIsMissing_ThenTheApiReturnsUnauthorised(string route)
+        {
+            HttpClient client = testHost.CreateClient();
+            client.DefaultRequestHeaders.Add("X-Forwarded-For", "127.0.0.1");
+
+            HttpResponseMessage response = await client.GetAsync(route);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        }
+
+        [TestCase("/countries/missing")]
+        [TestCase("/items/missing")]
+        [TestCase("/players/missing")]
+        [TestCase("/worlds/missing")]
+        [TestCase("/zonetypes/missing")]
+        [TestCase("/zones/missing")]
+        public async Task GivenAnAbsentEntity_WhenReadingIt_ThenTheApiReturnsNotFound(string route)
+        {
+            HttpClient client = testHost.CreateAuthorisedClient();
+
+            HttpResponseMessage response = await client.GetAsync(route);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
     }
 }

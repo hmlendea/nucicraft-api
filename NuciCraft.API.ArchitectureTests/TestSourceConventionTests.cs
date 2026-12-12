@@ -54,6 +54,47 @@ namespace NuciCraft.API.ArchitectureTests
         }
 
         [TestCaseSource(nameof(TestFiles))]
+        public void GivenTestSources_WhenCheckingFixtureNames_ThenEachFixtureNamesOneExplicitSubject(
+            object sourceProject,
+            object sourceTree)
+        {
+            SourceProject project = (SourceProject)sourceProject;
+            SyntaxTree tree = (SyntaxTree)sourceTree;
+            SemanticModel model = project.Compilation.GetSemanticModel(tree);
+            List<string> violations = [];
+            string[] forbiddenSubjectPrefixes =
+            [
+                "Additional", "Common", "Extra", "Generic", "Misc", "Miscellaneous", "More", "Other", "Supplementary"
+            ];
+
+            foreach (ClassDeclarationSyntax declaration in tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>())
+            {
+                INamedTypeSymbol? symbol = model.GetDeclaredSymbol(declaration) as INamedTypeSymbol;
+                Assert.That(symbol, Is.Not.Null, SourceProject.Location(declaration));
+
+                if (symbol!.GetMembers().OfType<IMethodSymbol>().All(method => !IsTest(method)))
+                {
+                    continue;
+                }
+
+                string subject = symbol.Name;
+
+                if (symbol.Name.EndsWith("Tests", StringComparison.Ordinal))
+                {
+                    subject = symbol.Name[..^"Tests".Length];
+                }
+
+                if (forbiddenSubjectPrefixes.Contains(subject, StringComparer.OrdinalIgnoreCase))
+                {
+                    violations.Add(
+                        $"{SourceProject.Location(declaration)}: Fixture '{symbol.Name}' names no subject; place the cases in the owning subject fixture.");
+                }
+            }
+
+            Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
+        }
+
+        [TestCaseSource(nameof(TestFiles))]
         public void GivenTestSources_WhenCheckingAssertions_ThenNUnitUsesConstraintAssertions(
             object sourceProject,
             object sourceTree)

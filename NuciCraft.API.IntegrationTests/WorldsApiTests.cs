@@ -68,6 +68,71 @@ namespace NuciCraft.API.IntegrationTests
                 Is.False);
         }
 
+        [Test]
+        public async Task GivenAWorldWithEveryOptionalValue_WhenCreatingIt_ThenAllValuesAreReturned()
+        {
+            HttpResponseMessage createResponse = await client.PostAsync(
+                "/worlds",
+                CreateJsonContent(
+                    "{\"id\":\"overworld\",\"name\":{\"english\":\"Overworld\"},\"hasWebMap\":true,\"spawnPoint\":{\"world\":\"overworld\",\"x\":42,\"y\":64,\"z\":613},\"type\":\"overworld\"}"));
+
+            Assert.That(createResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+            HttpResponseMessage getResponse = await client.GetAsync("/worlds/overworld");
+            string getBody = await getResponse.Content.ReadAsStringAsync();
+            using JsonDocument document = JsonDocument.Parse(getBody);
+            JsonElement world = document.RootElement.GetProperty("content");
+
+            Assert.That(world.GetProperty("hasWebMap").GetBoolean(), Is.True);
+            Assert.That(world.GetProperty("name").GetProperty("english").GetString(), Is.EqualTo("Overworld"));
+            Assert.That(world.GetProperty("spawnPoint").GetProperty("x").GetSingle(), Is.EqualTo(42));
+            Assert.That(world.GetProperty("spawnPoint").GetProperty("z").GetSingle(), Is.EqualTo(613));
+            Assert.That(world.GetProperty("type").GetProperty("externalName").GetString(), Is.EqualTo("overworld"));
+        }
+
+        [Test]
+        public async Task GivenAnExistingWorld_WhenAddingItAgain_ThenTheApiReturnsConflict()
+        {
+            await client.PostAsync(
+                "/worlds",
+                CreateJsonContent("{\"id\":\"overworld\"}"));
+
+            HttpResponseMessage duplicateResponse = await client.PostAsync(
+                "/worlds",
+                CreateJsonContent("{\"id\":\"overworld\"}"));
+
+            Assert.That(duplicateResponse.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
+        }
+
+        [TestCase("unknown")]
+        [TestCase("")]
+        public async Task GivenAnUnrecognisedWorldType_WhenCreatingAWorld_ThenTheOverworldTypeIsUsed(string type)
+        {
+            HttpResponseMessage createResponse = await client.PostAsync(
+                "/worlds",
+                CreateJsonContent($"{{\"id\":\"overworld\",\"type\":\"{type}\"}}"));
+
+            Assert.That(createResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+            HttpResponseMessage getResponse = await client.GetAsync("/worlds/overworld");
+            string getBody = await getResponse.Content.ReadAsStringAsync();
+            using JsonDocument document = JsonDocument.Parse(getBody);
+
+            Assert.That(
+                document.RootElement.GetProperty("content").GetProperty("type").GetProperty("externalName").GetString(),
+                Is.EqualTo("overworld"));
+        }
+
+        [Test]
+        public async Task GivenAnAbsentWorld_WhenPatchingIt_ThenTheApiReturnsNotFound()
+        {
+            HttpResponseMessage response = await client.PatchAsync(
+                "/worlds/absent",
+                CreateJsonContent("{\"hasWebMap\":true}"));
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
+
         private static StringContent CreateJsonContent(string content)
             => new(content, Encoding.UTF8, "application/json");
     }
