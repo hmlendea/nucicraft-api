@@ -125,7 +125,7 @@ These classes extend NuciLog types. Add a corresponding operation when a novel s
 | Path | Conduct |
 |------|---------|
 | [.github/workflows/dotnet.yml](../.github/workflows/dotnet.yml) | On pushes and pull requests to `master`, checks out source, installs .NET 10, restores, compiles without a second restore, and tests without a second compile. |
-| [.github/workflows/security.yml](../.github/workflows/security.yml) | On pushes and pull requests to `master` and on a weekly schedule, checks out source, installs .NET 10, restores, reports vulnerable packages, builds, and uploads CodeQL results with `security-events: write`. |
+| [.github/workflows/security.yml](../.github/workflows/security.yml) | On pushes and pull requests to `master` and on a weekly schedule, checks out source, derives the .NET version from the runtime project's target framework, installs the matching SDK, restores, reports vulnerable packages, builds, and uploads CodeQL results with `security-events: write`. |
 | [.github/workflows/github-release.yml](../.github/workflows/github-release.yml) | On a published release, checks out source, derives the .NET version from the runtime project's target framework, installs the matching SDK, derives the artefact version from the release tag, downloads and executes the matching remote .NET release helper, and uploads every produced artefact to the release with `contents: write`. |
 | [.vscode/tasks.json](../.vscode/tasks.json) | Defines runtime-project compile, publish, and watch tasks. |
 | [.vscode/launch.json](../.vscode/launch.json) | Launches the Debug .NET 10 assembly in Development and detects the server URL. |
