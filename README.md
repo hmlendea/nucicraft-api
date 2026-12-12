@@ -1,6 +1,7 @@
 [![Donate](https://img.shields.io/badge/-%E2%99%A5%20Donate-%23ff69b4)](https://hmlendea.go.ro/funding)
 [![Latest Release](https://img.shields.io/github/v/release/hmlendea/nucicraft-api)](https://github.com/hmlendea/nucicraft-api/releases/latest)
 [![Build Status](https://github.com/hmlendea/nucicraft-api/actions/workflows/dotnet.yml/badge.svg)](https://github.com/hmlendea/nucicraft-api/actions/workflows/dotnet.yml)
+[![Security Scan](https://github.com/hmlendea/nucicraft-api/actions/workflows/security.yml/badge.svg)](https://github.com/hmlendea/nucicraft-api/actions/workflows/security.yml)
 [![License](https://img.shields.io/github/license/hmlendea/nucicraft-api)](https://github.com/hmlendea/nucicraft-api/blob/master/LICENSE)
 
 # NuciCraft API
@@ -648,7 +649,7 @@ Releases are produced by the [GitHub Release](.github/workflows/github-release.y
 | Workflow | Purpose | What it does |
 |----------|---------|--------------|
 | [ .NET ](https://github.com/hmlendea/nucicraft-api/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Sets up .NET 10, restores dependencies, builds the solution, and runs all tests on pushes and pull requests targeting `master`. |
-| [ Security ](https://github.com/hmlendea/nucicraft-api/blob/master/.github/workflows/security.yml) | Security scanning | Sets up .NET 10, restores dependencies, reports vulnerable packages, builds the solution, and uploads CodeQL analysis results to GitHub Code Scanning on pushes and pull requests targeting `master` and on a weekly schedule. |
+| [ Security ](https://github.com/hmlendea/nucicraft-api/blob/master/.github/workflows/security.yml) | Security scanning | Derives the .NET version from the runtime project's target framework, sets up the matching SDK, restores dependencies, reports vulnerable packages, builds the solution, and uploads CodeQL analysis results to GitHub Code Scanning on pushes and pull requests targeting `master` and on a weekly schedule. |
 | [ GitHub Release ](https://github.com/hmlendea/nucicraft-api/blob/master/.github/workflows/github-release.yml) | Release packaging | Derives the version from the release tag and the .NET version from the runtime project's target framework, sets up the matching SDK, downloads and executes the matching .NET release helper to publish self-contained artefacts for every runtime identifier, and uploads them to the GitHub release when a release is published. |
 
 ## 🗂️ Project Structure

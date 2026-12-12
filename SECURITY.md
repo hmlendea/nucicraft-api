@@ -5,6 +5,7 @@ This policy defines the process for responsible vulnerability reporting for Nuci
 ## 📑 Table of Contents
 
 - [Supported Versions](#-supported-versions)
+- [Automated Scanning](#-automated-scanning)
 - [Reporting a Vulnerability](#-reporting-a-vulnerability)
 - [Scope](#-scope)
 - [Disclosure Policy](#-disclosure-policy)
@@ -23,7 +24,11 @@ Use this table to indicate which project versions currently receive security mai
 | Latest version | Unofficial third-party distribution channels | ❌ |
 | Preceding versions | Any distribution channel | ❌ |
 
-## 🚨 Reporting a Vulnerability
+## � Automated Scanning
+
+The [Security workflow](.github/workflows/security.yml) runs on pushes and pull requests targeting `master` and weekly. It derives the .NET version from the runtime project's target framework, checks for vulnerable direct and transitive packages, builds the solution, and uploads C# CodeQL results to GitHub Code Scanning.
+
+## �🚨 Reporting a Vulnerability
 
 Please do not disclose suspected vulnerabilities publicly before maintainers have had an opportunity to validate and remediate them.
 
@@ -48,6 +53,14 @@ This project follows coordinated disclosure:
 2. A remediation plan is prepared and validated.
 3. Public disclosure is published after a fix, mitigation, or agreed risk decision is available.
 4. Credit is attributed in accordance with reporter preference and project policy.
+
+## 🔍 Automated Security Scanning
+
+This repository runs automated security scans on pushes and pull requests targeting `master` and weekly. The scan includes:
+- **Vulnerable packages** Direct and transitive package vulnerabilities reported by `dotnet list package --vulnerable --include-transitive`.
+- **C# source code** CodeQL analysis after the solution is built.
+
+Results are published to the [Security](https://github.com/hmlendea/nucicraft-api/security) tab and the [Actions](https://github.com/hmlendea/nucicraft-api/actions/workflows/security.yml) workflow page.
 
 ## 🧾 Safe Harbour
 
