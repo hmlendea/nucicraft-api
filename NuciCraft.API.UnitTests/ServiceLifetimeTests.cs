@@ -14,6 +14,7 @@ using NuciLog.Core;
 
 using NuciText.Normalisation;
 using NuciText.Obfuscation;
+using NuciWeb.Geolocation;
 
 using NuciCraft.API.Configuration;
 using NuciCraft.API.DataAccess.DataObjects;
@@ -166,6 +167,18 @@ namespace NuciCraft.API.UnitTests
             System.Net.Http.HttpClient httpClient = scope.ServiceProvider.GetRequiredService<System.Net.Http.HttpClient>();
 
             Assert.That(httpClient, Is.Not.Null);
+        }
+
+        [Test]
+        public void GivenConfiguredServices_WhenCreatingTwoScopes_ThenGeolocationLookupIsShared()
+        {
+            using IServiceScope scope1 = serviceProvider.CreateScope();
+            using IServiceScope scope2 = serviceProvider.CreateScope();
+
+            IGeolocationLookup lookup1 = scope1.ServiceProvider.GetRequiredService<IGeolocationLookup>();
+            IGeolocationLookup lookup2 = scope2.ServiceProvider.GetRequiredService<IGeolocationLookup>();
+
+            Assert.That(lookup1, Is.SameAs(lookup2));
         }
 
         [Test]

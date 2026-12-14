@@ -15,6 +15,7 @@ using Moq;
 
 using NuciAPI.Client;
 using NuciDAL.Repositories;
+using NuciWeb.Geolocation;
 
 using NuciCraft.API.Configuration;
 using NuciCraft.API.DataAccess.DataObjects;
@@ -179,6 +180,9 @@ namespace NuciCraft.API.IntegrationTests
                             DeniedReason = null
                         };
                     });
+                services.RemoveAll<IGeolocationLookup>();
+                services.AddSingleton<IGeolocationLookup>(new StubGeolocationLookup());
+
                 services.RemoveAll<IAccessControlService>();
                 services.AddTransient(_ => accessControlServiceMock.Object);
 

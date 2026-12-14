@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 using NuciAPI.Client;
+using NuciAPI.Middleware.Security;
 using NuciDAL.Repositories;
 
 using NuciLog;
@@ -83,12 +84,16 @@ namespace NuciCraft.API
             .AddScoped<IRtpLocationService, RtpLocationService>()
             .AddScoped<IZoneService, ZoneService>()
             .AddScoped<IAccessControlService, AccessControlService>()
-            .AddScoped<IGeolocationLookup>(serviceProvider => new GeolocationLookup(
+            .AddSingleton<IGeolocationLookup>(serviceProvider => new GeolocationLookup(
                 new GeolocationSettings
                 {
                     ApiUrl = serviceProvider.GetRequiredService<AccessControlSettings>().GeolocationApiUrl
                 },
                 serviceProvider.GetRequiredService<HttpClient>()))
+            .AddSingleton(serviceProvider => new GeolocationBlacklistSettings
+            {
+                BlockedCountryCodes = serviceProvider.GetRequiredService<AccessControlSettings>().DeniedCountries
+            })
             .AddScoped<IAnonymisationServiceDetectorFactory, AnonymisationServiceDetectorFactory>()
             .AddSingleton<ISignIdGenerator, SignIdGenerator>()
             .AddSingleton<INuciTextNormaliser, NuciTextNormaliser>()

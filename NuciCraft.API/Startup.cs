@@ -46,6 +46,7 @@ namespace NuciCraft.API
 
             applicationBuilder.UseNuciApiExceptionHandling();
             applicationBuilder.UseNuciApiScannerProtection();
+            applicationBuilder.UseNuciApiGeolocationBlacklist();
             applicationBuilder.UseNuciApiRequestLogging();
 
             if (environment.IsDevelopment())

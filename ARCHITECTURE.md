@@ -133,7 +133,7 @@ The principal runtime sequence is:
 1. [Program.cs](./NuciCraft.API/Program.cs) creates the default ASP.NET Core host and delegates composition to [Startup.cs](./NuciCraft.API/Startup.cs).
 2. `ConfigureServices` adds controllers, binds strongly typed settings, registers scanner protection, and registers the repositories, clients, services, utilities, and logger.
 3. `Configure` prepares all seven JSON stores prior to accepting requests: missing parent directories and files are created, then each repository is resolved and materialised via `GetAll().ToList()`.
-4. The middleware pipeline executes exception handling, scanner protection, request logging, the Development-only exception page, HTTPS redirection, default files, static files, routing, authorisation, and controller endpoints in that order.
+4. The middleware pipeline executes exception handling, scanner protection, geolocation blacklist, request logging, the Development-only exception page, HTTPS redirection, default files, static files, routing, authorisation, and controller endpoints in that order.
 5. A controller constructs or receives a request DTO and delegates through `ProcessRequest` with a service operation and API-key authorisation descriptor.
 6. The service logs the operation, executes domain logic, and accesses either an `IFileRepository<T>` or `INuciApiClient`.
 7. File-backed mutations call `SaveChanges` synchronously; mob-name requests synchronously await the external client's asynchronous operation.
@@ -442,7 +442,7 @@ The principal dependency rules are:
 |------------|----------------|----------------------|---------------------------|
 | MineStat | Encode Java status requests and parse server responses. | `ServerStatusService`. | The count depends on server-list status availability and the value reported by the server or proxy. |
 | .NET 10 and ASP.NET Core | Host process, dependency injection, configuration, middleware, routing, controller activation, and JSON transport. | `Program`, `Startup`, controllers, and project manifest. | The deployment requires a compatible .NET 10 runtime and follows ASP.NET Core lifecycle semantics. |
-| NuciAPI package family | Base request/response contracts, controller processing, outbound API client, scanner protection, request logging, and exception handling. | HTTP boundary, middleware pipeline, and `MobService`. | Authorisation and error-contract details partly reside outside this repository and vary with package upgrades. |
+| NuciAPI package family | Base request/response contracts, controller processing, outbound API client, scanner protection, geolocation blacklist, request logging, and exception handling. | HTTP boundary, middleware pipeline, and `MobService`. | Authorisation and error-contract details partly reside outside this repository and vary with package upgrades. |
 | NuciDAL | `IFileRepository<T>` and `JsonRepository<T>` persistence. | Service repository dependencies and DI registrations. | Persistence semantics and file serialisation are coupled to the selected NuciDAL version. |
 | NuciLog | Structured logger, operation statuses, and configurable file output. | Request middleware and application services. | Operational visibility depends upon logger configuration and protection of potentially sensitive context. |
 | NuciSecurity.HMAC | Canonical request and response property-order metadata. | Attributes on transport contracts. | Property ordering is a compatibility-sensitive contract even though signing semantics are external. |

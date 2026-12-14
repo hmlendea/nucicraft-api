@@ -30,7 +30,7 @@
 | NuciAPI.Middleware | 2.0.3 | Base middleware package dependency. |
 | NuciAPI.Middleware.ExceptionHandling | 1.0.2 | HTTP exception translation. |
 | NuciAPI.Middleware.Logging | 1.0.1 | Request logging. |
-| NuciAPI.Middleware.Security | 1.0.6 | Scanner-protection registration and middleware. |
+| NuciAPI.Middleware.Security | 1.3.0 | Scanner-protection and geolocation-blacklist registration and middleware. |
 | NuciDAL | 3.2.1 | Repository contracts, entity base, and JSON adapter. |
 | NuciLog | 1.2.1 | Logger implementation and settings registration. |
 | NuciLog.Core | 3.1.0 | Logger interfaces, operations, statuses, and context types. |

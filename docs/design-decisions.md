@@ -203,7 +203,7 @@
 
 ## Package-Owned Cross-Cutting Conduct
 
-**Decision:** Delegate authorisation processing, request envelopes, exception translation, scanner protection, request logging, persistence adapters, HMAC handling, and structured logging primitives to versioned Nuci packages.
+**Decision:** Delegate authorisation processing, request envelopes, exception translation, scanner protection, geolocation blacklist, request logging, persistence adapters, HMAC handling, and structured logging primitives to versioned Nuci packages.
 
 **Evidence:** [NuciCraft.API.csproj](../NuciCraft.API/NuciCraft.API.csproj), [Startup.cs](../NuciCraft.API/Startup.cs), and controller base classes.
 

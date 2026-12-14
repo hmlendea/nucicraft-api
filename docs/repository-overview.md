@@ -170,7 +170,7 @@ The conceptual process lifecycle is:
 1. The default host loads standard ASP.NET Core configuration sources.
 2. `Startup.ConfigureServices` registers controllers, bound settings, scanner protection, repositories, integrations, services, utilities, and logging.
 3. `Startup.Configure` creates missing store paths and eagerly queries every repository.
-4. Middleware is registered in exception handling, scanner protection, request logging, Development exception page, HTTPS redirection, default/static files, routing, authorisation, and endpoint order.
+4. Middleware is registered in exception handling, scanner protection, geolocation blacklist, request logging, Development exception page, HTTPS redirection, default/static files, routing, authorisation, and endpoint order.
 5. Kestrel accepts HTTP requests and resolves scoped services through controller constructors.
 6. Each request completes synchronously from the service contract's perspective.
 7. Process shutdown and dependency disposal use default ASP.NET Core host behaviour; no custom shutdown or flush sequence is defined locally.

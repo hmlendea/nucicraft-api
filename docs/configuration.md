@@ -110,7 +110,7 @@ Consumer type: [AccessControlSettings.cs](../NuciCraft.API/Configuration/AccessC
 
 | Key | Type | Committed Default | Required | Runtime Use |
 |-----|------|-------------------|----------|-------------|
-| `accessControlSettings.deniedCountries` | string[] | See [appsettings.json](../NuciCraft.API/appsettings.json) | No | Checked by `AccessControlService.PerformIpCheck` against geolocation country code. |
+| `accessControlSettings.deniedCountries` | string[] | See [appsettings.json](../NuciCraft.API/appsettings.json) | No | Enforced by the `NuciAPI.Middleware.Security` geolocation-blacklist middleware against the client IP country, and checked by `AccessControlService.PerformIpCheck` against the checked IP's geolocation country code. |
 | `accessControlSettings.deniedUsernamePatterns` | string[] | See [appsettings.json](../NuciCraft.API/appsettings.json) | No | Case-sensitive regex patterns checked by `AccessControlService.PerformUsernameCheck`. |
 | `accessControlSettings.geolocationApiUrl` | string | `http://ip-api.com/json/` | No | Base URL passed to `NuciWeb.Geolocation`; the package appends the escaped IP address and requested fields. |
 | `accessControlSettings.minimumUsernameLength` | int | `4` | No | Minimum username length enforced by `AccessControlService.PerformUsernameCheck`. |
