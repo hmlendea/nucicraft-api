@@ -11,7 +11,7 @@
 
 ### Request Logging
 
-`UseNuciApiRequestLogging` is the third middleware after exception handling and scanner protection. Content, redaction, timing, and sink semantics belong to the package.
+`UseNuciApiRequestLogging` is the fourth middleware after exception handling, scanner protection, and the geolocation blacklist. Content, redaction, timing, and sink semantics belong to the package.
 
 ### Service Operation Logging
 

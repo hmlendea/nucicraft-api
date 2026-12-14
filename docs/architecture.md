@@ -149,14 +149,15 @@ There is no local shutdown callback, hosted service, cancellation handler, repos
 `Startup.Configure` orders middleware as follows:
 1. Nuci API exception handling.
 2. Nuci API scanner protection.
-3. Nuci API request logging.
-4. Developer exception page when `IWebHostEnvironment.IsDevelopment()` is true.
-5. HTTPS redirection.
-6. Default-file handling.
-7. Static-file handling.
-8. Routing.
-9. ASP.NET Core authorisation.
-10. Controller endpoint mapping.
+3. Nuci API geolocation blacklist, blocking client IPs whose country is listed in `accessControlSettings.deniedCountries`.
+4. Nuci API request logging.
+5. Developer exception page when `IWebHostEnvironment.IsDevelopment()` is true.
+6. HTTPS redirection.
+7. Default-file handling.
+8. Static-file handling.
+9. Routing.
+10. ASP.NET Core authorisation.
+11. Controller endpoint mapping.
 
 The outer exception middleware is registered before request logging and the Development exception page. Exact package behaviour is external. The process calls `UseAuthorization` but does not locally register an authentication scheme, authorisation policy, `[Authorize]` attribute, or identity principal. Endpoint API-key checks are passed explicitly to `ProcessRequest` by every controller.
 

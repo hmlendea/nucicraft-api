@@ -634,7 +634,7 @@ Releases are produced by the [GitHub Release](.github/workflows/github-release.y
 | `NuciAPI.Middleware` | 2.0.3 | Runtime | Shared middleware abstractions. |
 | `NuciAPI.Middleware.ExceptionHandling` | 1.0.2 | Runtime | Exception-handling middleware. |
 | `NuciAPI.Middleware.Logging` | 1.0.1 | Runtime | Request-logging middleware. |
-| `NuciAPI.Middleware.Security` | 1.0.6 | Runtime | Scanner-protection and security middleware. |
+| `NuciAPI.Middleware.Security` | 1.3.0 | Runtime | Scanner-protection, geolocation-blacklist, and security middleware. |
 | `NuciDAL` | 3.2.1 | Runtime | JSON-file-backed repository abstractions and persistence. |
 | `NuciLog` | 1.2.1 | Runtime | Structured operation logging. |
 | `NuciLog.Core` | 3.1.0 | Runtime | Logging core and diagnostic context. |

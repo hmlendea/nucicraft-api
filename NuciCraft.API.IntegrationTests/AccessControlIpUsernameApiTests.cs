@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -14,18 +15,12 @@ namespace NuciCraft.API.IntegrationTests
     [TestFixture]
     public sealed class AccessControlIpUsernameApiTests
     {
-        private static string AllowedCountryGeolocationJson
-            => """{"status":"success","countryCode":"US","country":"United States"}""";
-        private static string DeniedCountryGeolocationJson
-            => """{"status":"success","countryCode":"CN","country":"China"}""";
+        private static string DeniedCountryCode => "CN";
         private static string AnonymisationServiceNotDetectedJson
             => """{"success":true,"proxy":false}""";
 
         private static bool IsAnonymisationRequest(string url)
             => url.Contains("funkemunky.cc", StringComparison.Ordinal);
-
-        private static bool IsGeolocationRequest(string url)
-            => url.Contains("geo.test", StringComparison.Ordinal);
 
         private StubHttpMessageHandler httpMessageHandler = null!;
         private AccessControlApiTestHost testHost = null!;
@@ -35,12 +30,22 @@ namespace NuciCraft.API.IntegrationTests
         public void SetUp()
         {
             httpMessageHandler = new StubHttpMessageHandler(
-                StubHttpMessageHandler.Routing(
-                    IsAnonymisationRequest,
-                    IsGeolocationRequest,
-                    _ => StubHttpMessageHandler.JsonResponse(AnonymisationServiceNotDetectedJson),
-                    _ => StubHttpMessageHandler.JsonResponse(AllowedCountryGeolocationJson),
-                    _ => StubHttpMessageHandler.FailingResponse(HttpStatusCode.NotFound)));
+                request =>
+                {
+                    string url = string.Empty;
+
+                    if (request.RequestUri is not null)
+                    {
+                        url = request.RequestUri.ToString();
+                    }
+
+                    if (IsAnonymisationRequest(url))
+                    {
+                        return StubHttpMessageHandler.JsonResponse(AnonymisationServiceNotDetectedJson);
+                    }
+
+                    return StubHttpMessageHandler.FailingResponse(HttpStatusCode.NotFound);
+                });
 
             testHost = new AccessControlApiTestHost(httpMessageHandler);
             client = testHost.CreateAuthorisedClient();
@@ -68,7 +73,7 @@ namespace NuciCraft.API.IntegrationTests
         }
 
         [Test]
-        public async Task GivenARegisteredNonBannedUsername_WhenCheckingADeniedIp_ThenTheIpIsAllowed()
+        public async Task GivenARegisteredNonBannedUsername_WhenCheckingADeniedIpForAnotherAddress_ThenTheIpIsAllowed()
         {
             UseDeniedCountryGeolocation();
             RegisterPlayer("DummyUser", false);
@@ -89,7 +94,9 @@ namespace NuciCraft.API.IntegrationTests
 
             await client.GetAsync("/accesscontrol/check-ip?ipAddress=8.8.8.8&username=DummyUser");
 
-            Assert.That(httpMessageHandler.RequestCount, Is.Zero);
+            Assert.That(
+                testHost.GeolocationLookup.RequestedIpAddresses,
+                Is.EqualTo(new[] { "127.0.0.1" }));
         }
 
         [Test]
@@ -122,7 +129,7 @@ namespace NuciCraft.API.IntegrationTests
         }
 
         [Test]
-        public async Task GivenARegisteredNonBannedUsernameWithDifferentCasing_WhenCheckingADeniedIp_ThenTheIpIsDenied()
+        public async Task GivenARegisteredNonBannedUsernameWithDifferentCasing_WhenCheckingADeniedIpForAnotherAddress_ThenTheIpIsDenied()
         {
             UseDeniedCountryGeolocation();
             RegisterPlayer("DummyUser", false);
@@ -142,7 +149,10 @@ namespace NuciCraft.API.IntegrationTests
             using HttpClient disabledClient = disabledTestHost.CreateAuthorisedClient();
 
             disabledTestHost.PlayerRepository.Add(BuildPlayer("DummyUser", false));
-            UseDeniedCountryGeolocation();
+            disabledTestHost.GeolocationLookup.ClientIpAddress = "192.0.2.1";
+            disabledTestHost.GeolocationLookup.CountryCodeForCheckedIpAddress = DeniedCountryCode;
+            disabledClient.DefaultRequestHeaders.Remove("X-Forwarded-For");
+            disabledClient.DefaultRequestHeaders.Add("X-Forwarded-For", "192.0.2.1");
 
             HttpResponseMessage response = await disabledClient.GetAsync(
                 "/accesscontrol/check-ip?ipAddress=8.8.8.8&username=DummyUser");
@@ -188,11 +198,13 @@ namespace NuciCraft.API.IntegrationTests
 
             await client.GetAsync("/accesscontrol/check-ip?ipAddress=8.8.8.8");
 
-            Assert.That(httpMessageHandler.RequestCount, Is.Zero);
+            Assert.That(
+                testHost.GeolocationLookup.RequestedIpAddresses,
+                Is.EqualTo(new[] { "127.0.0.1" }));
         }
 
         [Test]
-        public async Task GivenARegisteredNonBannedUsernameAndAnIpAddressOfABannedPlayer_WhenCheckingTheIp_ThenTheIpIsAllowed()
+        public async Task GivenARegisteredNonBannedUsernameAndAnIpAddressOfABannedPlayer_WhenCheckingTheIpForAnotherAddress_ThenTheIpIsAllowed()
         {
             testHost.PlayerRepository.Add(BuildBannedPlayer("GrumpyCat", "8.8.8.8"));
             RegisterPlayer("DummyUser", false);
@@ -243,12 +255,6 @@ namespace NuciCraft.API.IntegrationTests
             };
 
         private void UseDeniedCountryGeolocation()
-            => httpMessageHandler.SetResponder(
-                StubHttpMessageHandler.Routing(
-                    IsAnonymisationRequest,
-                    IsGeolocationRequest,
-                    _ => StubHttpMessageHandler.JsonResponse(AnonymisationServiceNotDetectedJson),
-                    _ => StubHttpMessageHandler.JsonResponse(DeniedCountryGeolocationJson),
-                    _ => StubHttpMessageHandler.FailingResponse(HttpStatusCode.NotFound)));
+            => testHost.GeolocationLookup.CountryCodeForCheckedIpAddress = DeniedCountryCode;
     }
 }

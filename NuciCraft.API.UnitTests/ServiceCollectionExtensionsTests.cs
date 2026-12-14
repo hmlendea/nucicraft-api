@@ -10,10 +10,12 @@ using Microsoft.Extensions.Options;
 using NUnit.Framework;
 
 using NuciAPI.Client;
+using NuciAPI.Middleware.Security;
 
 using NuciDAL.Repositories;
 
 using NuciLog.Core;
+using NuciWeb.Geolocation;
 
 using NuciText.Normalisation;
 using NuciText.Obfuscation;
@@ -89,6 +91,12 @@ namespace NuciCraft.API.UnitTests
             Assert.That(serviceProvider.GetRequiredService<INuciTextNormaliser>(), Is.Not.Null);
             Assert.That(serviceProvider.GetRequiredService<INuciTextObfuscator>(), Is.Not.Null);
             Assert.That(serviceProvider.GetRequiredService<ILogger>(), Is.Not.Null);
+            Assert.That(
+                serviceProvider.GetRequiredService<GeolocationBlacklistSettings>().BlockedCountryCodes,
+                Is.EqualTo(new[] { "CN", "RU" }));
+            Assert.That(
+                serviceProvider.GetServices<IGeolocationLookup>().Count(),
+                Is.EqualTo(1));
         }
 
         [Test]

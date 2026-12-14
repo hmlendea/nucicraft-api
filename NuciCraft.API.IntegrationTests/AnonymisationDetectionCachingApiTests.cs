@@ -11,8 +11,6 @@ namespace NuciCraft.API.IntegrationTests
     [TestFixture]
     public sealed class AnonymisationDetectionCachingApiTests
     {
-        private static string AllowedCountryGeolocationJson
-            => """{"status":"success","countryCode":"US","country":"United States"}""";
         private static string AnonymisationServiceDetectedJson
             => """{"success":true,"proxy":true}""";
         private static string AnonymisationServiceNotDetectedJson
@@ -20,9 +18,6 @@ namespace NuciCraft.API.IntegrationTests
 
         private static bool IsAnonymisationRequest(string url)
             => url.Contains("funkemunky.cc", StringComparison.Ordinal);
-
-        private static bool IsGeolocationRequest(string url)
-            => url.Contains("geo.test", StringComparison.Ordinal);
 
         private StubHttpMessageHandler httpMessageHandler = null!;
         private AccessControlApiTestHost testHost = null!;
@@ -32,12 +27,22 @@ namespace NuciCraft.API.IntegrationTests
         public void SetUp()
         {
             httpMessageHandler = new StubHttpMessageHandler(
-                StubHttpMessageHandler.Routing(
-                    IsAnonymisationRequest,
-                    IsGeolocationRequest,
-                    _ => StubHttpMessageHandler.JsonResponse(AnonymisationServiceNotDetectedJson),
-                    _ => StubHttpMessageHandler.JsonResponse(AllowedCountryGeolocationJson),
-                    _ => StubHttpMessageHandler.FailingResponse(HttpStatusCode.NotFound)));
+                request =>
+                {
+                    string url = string.Empty;
+
+                    if (request.RequestUri is not null)
+                    {
+                        url = request.RequestUri.ToString();
+                    }
+
+                    if (IsAnonymisationRequest(url))
+                    {
+                        return StubHttpMessageHandler.JsonResponse(AnonymisationServiceNotDetectedJson);
+                    }
+
+                    return StubHttpMessageHandler.FailingResponse(HttpStatusCode.NotFound);
+                });
 
             testHost = new AccessControlApiTestHost(httpMessageHandler);
             client = testHost.CreateAuthorisedClient();
@@ -194,12 +199,22 @@ namespace NuciCraft.API.IntegrationTests
 
         private void SetDetectionResponse(HttpResponseMessage response)
             => httpMessageHandler.SetResponder(
-                StubHttpMessageHandler.Routing(
-                    IsAnonymisationRequest,
-                    IsGeolocationRequest,
-                    _ => response,
-                    _ => StubHttpMessageHandler.JsonResponse(AllowedCountryGeolocationJson),
-                    _ => StubHttpMessageHandler.FailingResponse(HttpStatusCode.NotFound)));
+                request =>
+                {
+                    string url = string.Empty;
+
+                    if (request.RequestUri is not null)
+                    {
+                        url = request.RequestUri.ToString();
+                    }
+
+                    if (IsAnonymisationRequest(url))
+                    {
+                        return response;
+                    }
+
+                    return StubHttpMessageHandler.FailingResponse(HttpStatusCode.NotFound);
+                });
 
         private int CountAnonymisationRequests()
             => httpMessageHandler.RequestedUrls.Count(url => IsAnonymisationRequest(url));

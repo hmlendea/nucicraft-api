@@ -18,6 +18,8 @@ using Microsoft.Extensions.Time.Testing;
 using NuciDAL.Repositories;
 using NuciLog.Core;
 
+using NuciWeb.Geolocation;
+
 using NuciCraft.API.Configuration;
 using NuciCraft.API.DataAccess.DataObjects;
 using NuciCraft.API.Service;
@@ -33,6 +35,7 @@ namespace NuciCraft.API.IntegrationTests
         private static string StoreDirectoryName => "nucicraft-api-access-control-integration-tests";
 
         private readonly StubHttpMessageHandler httpMessageHandler;
+        private readonly StubGeolocationLookup geolocationLookup;
         private readonly FakeTimeProvider timeProvider;
         private readonly InMemoryRepository<PlayerDataObject> playerRepository = new();
         private readonly bool deletesStoreDirectory;
@@ -76,6 +79,7 @@ namespace NuciCraft.API.IntegrationTests
             bool deletesStoreDirectory,
             bool isRegisteredPlayerExemptionEnabled)
         {
+            geolocationLookup = new StubGeolocationLookup();
             this.httpMessageHandler = httpMessageHandler;
             this.timeProvider = timeProvider;
             this.storeDirectory = storeDirectory;
@@ -84,6 +88,8 @@ namespace NuciCraft.API.IntegrationTests
         }
 
         internal FakeTimeProvider TimeProvider => timeProvider;
+
+        internal StubGeolocationLookup GeolocationLookup => geolocationLookup;
 
         internal InMemoryRepository<PlayerDataObject> PlayerRepository => playerRepository;
 
@@ -105,6 +111,7 @@ namespace NuciCraft.API.IntegrationTests
                 Dictionary<string, string?> configurationValues = new()
                 {
                     ["accessControlSettings:geolocationApiUrl"] = "https://geo.test/",
+                    ["accessControlSettings:deniedCountries:0"] = "CN",
                     ["accessControlSettings:deniedUsernamePatterns:0"] = "^[Nn]uci[Ss]canner$",
                     ["accessControlSettings:minimumUsernameLength"] = "4",
                     ["accessControlSettings:anonymisationServiceDetection:provider"] = "funkemunky",
@@ -152,6 +159,9 @@ namespace NuciCraft.API.IntegrationTests
 
                 services.RemoveAll<HttpClient>();
                 services.AddSingleton(_ => new HttpClient(httpMessageHandler));
+
+                services.RemoveAll<IGeolocationLookup>();
+                services.AddSingleton<IGeolocationLookup>(geolocationLookup);
 
                 services.RemoveAll<TimeProvider>();
                 services.AddSingleton<TimeProvider>(timeProvider);
