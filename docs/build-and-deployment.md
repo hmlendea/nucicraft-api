@@ -101,11 +101,12 @@ No runtime identifier, self-contained selection, trimming, single-file option, o
 - Pull request targeting `master`.
 
 One Ubuntu job performs:
-1. `actions/checkout@v6`.
-2. `actions/setup-dotnet@v5` with `10.0.x`.
-3. `dotnet restore`.
-4. `dotnet build --no-restore`.
-5. `dotnet test --no-build --verbosity normal`.
+1. `actions/checkout@v7`.
+2. A version-detection step that reads `TargetFramework` from `NuciCraft.API/NuciCraft.API.csproj` and fails when it cannot be found.
+3. `actions/setup-dotnet@v5` with the derived version.
+4. `dotnet restore`.
+5. `dotnet build --no-restore`.
+6. `dotnet test --no-build --verbosity normal`.
 
 CI does not publish artefacts, produce coverage, lint Markdown, validate Mermaid, deploy, create releases, or run against multiple operating systems.
 
