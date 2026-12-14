@@ -648,7 +648,7 @@ Releases are produced by the [GitHub Release](.github/workflows/github-release.y
 
 | Workflow | Purpose | What it does |
 |----------|---------|--------------|
-| [ .NET ](https://github.com/hmlendea/nucicraft-api/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Sets up .NET 10, restores dependencies, builds the solution, and runs all tests on pushes and pull requests targeting `master`. |
+| [ .NET ](https://github.com/hmlendea/nucicraft-api/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Derives the .NET version from the runtime project's target framework, sets up the matching SDK, restores dependencies, builds the solution, and runs all tests on pushes and pull requests targeting `master`. |
 | [ Security ](https://github.com/hmlendea/nucicraft-api/blob/master/.github/workflows/security.yml) | Security scanning | Derives the .NET version from the runtime project's target framework, sets up the matching SDK, restores dependencies, reports vulnerable packages, builds the solution, and uploads CodeQL analysis results to GitHub Code Scanning on pushes and pull requests targeting `master` and on a weekly schedule. |
 | [ GitHub Release ](https://github.com/hmlendea/nucicraft-api/blob/master/.github/workflows/github-release.yml) | Release packaging | Derives the version from the release tag and the .NET version from the runtime project's target framework, sets up the matching SDK, downloads and executes the matching .NET release helper to publish self-contained artefacts for every runtime identifier, and uploads them to the GitHub release when a release is published. |
 
