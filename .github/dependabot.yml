@@ -8,9 +8,6 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
-    # Regular applications control their own dependency resolution, so
-    # pull requests can always increase references to the latest version.
-    versioning-strategy: "increase"
     groups:
       test-dependencies:
         patterns:
