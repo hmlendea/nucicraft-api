@@ -64,6 +64,35 @@ The [dependency rules](../NuciCraft.API.ArchitectureTests/LayerDependencyTests.c
 
 These are namespace boundaries inside one production project, not separate Domain, Application, Infrastructure, and API assemblies. A project-level layer matrix cannot exist until those layers are split into projects. Independent [reference checks](../NuciCraft.API.ArchitectureTests/ProductionReferenceTests.cs) inspect both compiled assembly references and a build-copied production project file, rejecting test dependencies and unapproved persistence frameworks. They also prohibit production friend-assembly declarations. [HTTP boundary checks](../NuciCraft.API.ArchitectureTests/HttpBoundaryTests.cs) verify controller placement, the shared Nuci controller base, routing metadata, and interface-based service injection.
 
+Per-file convention fixtures enforce the C# source, project, and test conventions as fitness checks. Each fixture selects files from an explicit project and fails when a selector matches nothing:
+
+| Fixture | Verification |
+|---------|--------------|
+| [SourceFileConventionTests.cs](../NuciCraft.API.ArchitectureTests/SourceFileConventionTests.cs) | One type per file, filename and type identifier agreement, namespace placement, explicit accessibility, seven-parameter limit, forbidden coding forms, and portable whitespace. |
+| [TestSourceConventionTests.cs](../NuciCraft.API.ArchitectureTests/TestSourceConventionTests.cs) | Subject-based fixture names, NUnit constraint assertions, and cached serializer options. |
+| [ProjectConventionTests.cs](../NuciCraft.API.ArchitectureTests/ProjectConventionTests.cs) | Declared and evaluated project metadata, package ordering, and solution structure. |
+| [NamingConventionTests.cs](../NuciCraft.API.ArchitectureTests/NamingConventionTests.cs) | Built-in type aliases, uppercase public identifiers, underscore-free private fields, role-suffixed type names, and forbidden boolean names. |
+| [LayoutConventionTests.cs](../NuciCraft.API.ArchitectureTests/LayoutConventionTests.cs) | Line endings, blank-line and using-directive layout, expression-body arrow placement, and inline fully qualified names. |
+| [MemberDeclarationConventionTests.cs](../NuciCraft.API.ArchitectureTests/MemberDeclarationConventionTests.cs) | Public constant properties, no exposed mutable fields, field ordering, fields before other members, and overload adjacency. |
+| [ControlFlowConventionTests.cs](../NuciCraft.API.ArchitectureTests/ControlFlowConventionTests.cs) | No `goto`, no `async void`, no blocking waits, no empty or rethrow-only catch clauses, no general throw types, no `out` parameters, and collection expressions. |
+| [TypeDeclarationConventionTests.cs](../NuciCraft.API.ArchitectureTests/TypeDeclarationConventionTests.cs) | Sealed classes, service interface contracts, `IEquatable<T>` completeness, and interface implementation. |
+| [MappingConventionTests.cs](../NuciCraft.API.ArchitectureTests/MappingConventionTests.cs) | Mapping extension placement, internal static signatures, prescribed names, and expression bodies. |
+| [ControllerConventionTests.cs](../NuciCraft.API.ArchitectureTests/ControllerConventionTests.cs) | Pluralised controller names, non-generic `ActionResult` returns, HTTP verb attributes, and filename agreement. |
+| [EnumerationClassConventionTests.cs](../NuciCraft.API.ArchitectureTests/EnumerationClassConventionTests.cs) | Enumeration-class colocation, private constructors, `IEquatable<T>`, `FromString`, `GetValues`, operators, and implicit string conversion. |
+| [SerialisationConventionTests.cs](../NuciCraft.API.ArchitectureTests/SerialisationConventionTests.cs) | Identifier JSON names, cached serializer options, and date format or provider arguments. |
+| [LoggingConventionTests.cs](../NuciCraft.API.ArchitectureTests/LoggingConventionTests.cs) | NuciLog operation arguments, logging-type placement, logger names, and exception-argument use. |
+| [ExceptionConventionTests.cs](../NuciCraft.API.ArchitectureTests/ExceptionConventionTests.cs) | Exception naming, public visibility, inner-exception overloads, and framework null guards. |
+| [CollectionConventionTests.cs](../NuciCraft.API.ArchitectureTests/CollectionConventionTests.cs) | `IEnumerable<T>` collection contracts, simplified LINQ, and no exposed mutable statics. |
+| [ConfigurationConventionTests.cs](../NuciCraft.API.ArchitectureTests/ConfigurationConventionTests.cs) | camelCase configuration keys, public sealed settings types, and absent hardcoded credentials. |
+| [SecurityConventionTests.cs](../NuciCraft.API.ArchitectureTests/SecurityConventionTests.cs) | No insecure deserialisers, no disabled TLS or CORS, no forbidden platform calls, no hardcoded private addresses, and no `System.Random` for security values. |
+| [NetworkConventionTests.cs](../NuciCraft.API.ArchitectureTests/NetworkConventionTests.cs) | NuciWeb.HTTP client creation, shared host lookups, and approved listener addresses. |
+| [SolutionAndProjectAdditionTests.cs](../NuciCraft.API.ArchitectureTests/SolutionAndProjectAdditionTests.cs) | Supported target framework, required production dependencies, declared package versions, and test-project flags. |
+| [SecurityBoundaryAdditionTests.cs](../NuciCraft.API.ArchitectureTests/SecurityBoundaryAdditionTests.cs) | Public constructor exposure, project-level nullable configuration, released language version, and public constant properties. |
+| [TestSourceAdditionTests.cs](../NuciCraft.API.ArchitectureTests/TestSourceAdditionTests.cs) | Public non-void test methods, no nested dummy types, no quarantined or legacy attributes, no non-public reflection, and no catch-all fixtures. |
+
+Repositories declare the deliberate deviations in the fixtures: the `SignIdGenerator` underscore field, the reflective unit-test helpers, the XML-serialised `List<T>` properties, the enumeration-style logging types, and the reflection-based proxy-check fixtures. Each deviation is documented where it is enforced rather than silently tolerated.
+
+
 Current compatibility exceptions are deliberately narrow:
 - The zone controller may use the persistence-owned coordinate type, but no other persistence record.
 - The player-settings merge extension may consume the player-settings patch request, but no other request contract.
