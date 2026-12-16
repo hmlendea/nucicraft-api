@@ -4,7 +4,7 @@
 |----------|-------|
 | Purpose | Document restoration, compilation, test, publication, CI, release, runtime requirements, startup, shutdown, and operator responsibilities. |
 | Scope | Repository-provided development and delivery mechanisms plus evidenced deployment assumptions. |
-| Primary sources | [NuciCraft.API.slnx](../NuciCraft.API.slnx), project files, [.github/workflows/dotnet.yml](../.github/workflows/dotnet.yml), [.github/workflows/security.yml](../.github/workflows/security.yml), [.github/workflows/github-release.yml](../.github/workflows/github-release.yml), [.vscode/tasks.json](../.vscode/tasks.json), and [.vscode/launch.json](../.vscode/launch.json) |
+| Primary sources | [NuciCraft.API.slnx](../NuciCraft.API.slnx), project files, [.github/dependabot.yml](../.github/dependabot.yml), [.github/workflows/dotnet.yml](../.github/workflows/dotnet.yml), [.github/workflows/security.yml](../.github/workflows/security.yml), [.github/workflows/github-release.yml](../.github/workflows/github-release.yml), [.vscode/tasks.json](../.vscode/tasks.json), and [.vscode/launch.json](../.vscode/launch.json) |
 | Related documents | [Repository structure](repository-structure.md), [configuration](configuration.md), [startup flow](flows/startup.md), and [testing](testing.md) |
 
 ## Toolchain
@@ -130,6 +130,17 @@ One Ubuntu job performs:
 The job grants `security-events: write` and `contents: read`. The write scope is required because the analysis step uploads SARIF results to GitHub Code Scanning. With a read scope, the upload fails on push and schedule runs with `Resource not accessible by integration`, while pull request runs still complete.
 
 The security workflow does not publish artefacts, produce coverage, execute tests, lint Markdown, validate Mermaid, deploy, create releases, or run against multiple operating systems.
+
+## Dependency Updates
+
+[.github/dependabot.yml](../.github/dependabot.yml) configures GitHub Dependabot for the `nuget` ecosystem at the repository root. It is a Dependabot configuration, not a GitHub Actions workflow.
+- Schedule: weekly.
+- Open pull requests limit: ten concurrently.
+- Versioning strategy: `increase`, so an application always increases references to the latest resolvable version.
+- Group: `test-dependencies` consolidates the ASP.NET Core test-host and test-tooling packages into a single pull request.
+- Commit prefix: `deps` for both runtime and development dependency updates.
+
+Each Dependabot pull request is validated by the `.NET` workflow. Dependabot does not build, test, or release artefacts itself.
 
 ## Release Automation
 

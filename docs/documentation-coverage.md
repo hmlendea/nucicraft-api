@@ -451,6 +451,7 @@ ZoneType:
 | [NuciCraft.API.csproj](../NuciCraft.API/NuciCraft.API.csproj) | Dependencies and build. |
 | [NuciCraft.API.UnitTests.csproj](../NuciCraft.API.UnitTests/NuciCraft.API.UnitTests.csproj) | Testing and dependencies. |
 | [NuciCraft.API.IntegrationTests.csproj](../NuciCraft.API.IntegrationTests/NuciCraft.API.IntegrationTests.csproj) | Testing and dependencies. |
+| [.github/dependabot.yml](../.github/dependabot.yml) | Build and deployment and dependencies. |
 | [.github/workflows/dotnet.yml](../.github/workflows/dotnet.yml) | Build and deployment. |
 | [.github/workflows/security.yml](../.github/workflows/security.yml) | Build and deployment. |
 | [.github/workflows/github-release.yml](../.github/workflows/github-release.yml) | Build and deployment. |
