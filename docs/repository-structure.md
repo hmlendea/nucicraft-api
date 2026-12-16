@@ -4,7 +4,7 @@
 |----------|-------|
 | Purpose | Map the physical repository to architectural responsibilities and modification boundaries. |
 | Scope | Tracked source, tests, configuration, automation, and documentation; generated outputs and local runtime data are identified but not inventoried record by record. |
-| Primary sources | [Solution](../NuciCraft.API.slnx), [runtime project](../NuciCraft.API/), [unit tests](../NuciCraft.API.UnitTests/), [integration tests](../NuciCraft.API.IntegrationTests/), and [GitHub workflows](../.github/workflows/) |
+| Primary sources | [Solution](../NuciCraft.API.slnx), [runtime project](../NuciCraft.API/), [unit tests](../NuciCraft.API.UnitTests/), [integration tests](../NuciCraft.API.IntegrationTests/), the [Dependabot configuration](../.github/dependabot.yml), and [GitHub workflows](../.github/workflows/) |
 | Related documents | [Architecture](architecture.md), [repository overview](repository-overview.md), and [design decisions](design-decisions.md) |
 
 ## Root Organisation
@@ -15,7 +15,7 @@
 | [NuciCraft.API.UnitTests](../NuciCraft.API.UnitTests/) | Isolated NUnit and Moq verification. | Mirror production component categories and isolate dependencies. |
 | [NuciCraft.API.IntegrationTests](../NuciCraft.API.IntegrationTests/) | In-memory HTTP host, temporary stores, persistence restart, and TCP protocol verification. | Use isolated temporary paths and do not depend on local operational data. |
 | [docs](./) | Persistent architectural and behavioural knowledge base. | Revise alongside implementation changes according to the maintenance guide. |
-| [.github](../.github/) | Repository funding, continuous-integration, and release-automation metadata. | Workflow changes must preserve supported restore, compile, test, and release validation. |
+| [.github](../.github/) | Repository funding, dependency-update, continuous-integration, and release-automation metadata. | Workflow and dependency-update changes must preserve supported restore, compile, test, and release validation. |
 | [.vscode](../.vscode/) | Local launch and task definitions. | Keep project paths and target framework outputs aligned with the project manifest. |
 | [NuciCraft.API.slnx](../NuciCraft.API.slnx) | Solution membership for all three projects. | Add a project here when it must participate in solution-wide restore, compile, or tests. |
 | [README.md](../README.md) | Public synopsis, usage, configuration, and contributor entry point. | Retain concise public guidance and link detailed documentation. |
@@ -124,6 +124,7 @@ These classes extend NuciLog types. Add a corresponding operation when a novel s
 
 | Path | Conduct |
 |------|---------|
+| [.github/dependabot.yml](../.github/dependabot.yml) | Configures GitHub Dependabot for the `nuget` ecosystem on a weekly schedule, with `versioning-strategy: increase`, a ten-pull-request limit, a `test-dependencies` group, and the `deps` commit prefix. It is not a GitHub Actions workflow; each produced pull request is validated by the `.NET` workflow. |
 | [.github/workflows/dotnet.yml](../.github/workflows/dotnet.yml) | On pushes and pull requests to `master`, checks out source, derives the .NET version from the runtime project's target framework, installs the matching SDK, restores, compiles without a second restore, and tests without a second compile. |
 | [.github/workflows/security.yml](../.github/workflows/security.yml) | On pushes and pull requests to `master` and on a weekly schedule, checks out source, derives the .NET version from the runtime project's target framework, installs the matching SDK, restores, reports vulnerable packages, builds, and uploads CodeQL results with `security-events: write`. |
 | [.github/workflows/github-release.yml](../.github/workflows/github-release.yml) | On a published release, checks out source, derives the .NET version from the runtime project's target framework, installs the matching SDK, derives the artefact version from the release tag, downloads and executes the matching remote .NET release helper, and uploads every produced artefact to the release with `contents: write`. |
