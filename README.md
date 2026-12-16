@@ -628,21 +628,21 @@ Releases are produced by the [GitHub Release](.github/workflows/github-release.y
 | Package | Version | Scope | Purpose |
 |---------|---------|-------|---------|
 | `MineStat` | 3.1.2 | Runtime | Java server-list status queries for the live online player count. |
-| `NuciAPI` | 3.6.1 | Runtime | Base API abstractions and request/response contracts. |
-| `NuciAPI.Client` | 1.2.3 | Runtime | Outbound HTTP client for the Universal Name Generator integration. |
-| `NuciAPI.Controllers` | 2.3.1 | Runtime | Shared controller infrastructure and request processing helpers. |
-| `NuciAPI.Middleware` | 2.0.3 | Runtime | Shared middleware abstractions. |
-| `NuciAPI.Middleware.ExceptionHandling` | 1.0.2 | Runtime | Exception-handling middleware. |
-| `NuciAPI.Middleware.Logging` | 1.0.1 | Runtime | Request-logging middleware. |
+| `NuciAPI` | 3.6.2 | Runtime | Base API abstractions and request/response contracts. |
+| `NuciAPI.Client` | 1.2.4 | Runtime | Outbound HTTP client for the Universal Name Generator integration. |
+| `NuciAPI.Controllers` | 2.3.2 | Runtime | Shared controller infrastructure and request processing helpers. |
+| `NuciAPI.Middleware` | 2.0.4 | Runtime | Shared middleware abstractions. |
+| `NuciAPI.Middleware.ExceptionHandling` | 1.0.3 | Runtime | Exception-handling middleware. |
+| `NuciAPI.Middleware.Logging` | 1.1.0 | Runtime | Request-logging middleware. |
 | `NuciAPI.Middleware.Security` | 1.3.0 | Runtime | Scanner-protection, geolocation-blacklist, and security middleware. |
-| `NuciDAL` | 3.2.1 | Runtime | JSON-file-backed repository abstractions and persistence. |
-| `NuciLog` | 1.2.1 | Runtime | Structured operation logging. |
-| `NuciLog.Core` | 3.1.0 | Runtime | Logging core and diagnostic context. |
-| `NuciSecurity.HMAC` | 4.1.3 | Runtime | Request/response signing metadata via ordered HMAC fields. |
-| `NuciText.Normalisation` | 1.0.1 | Runtime | Text normalisation utilities. |
-| `NuciText.Obfuscation` | 1.1.1 | Runtime | Text obfuscation utilities. |
+| `NuciDAL` | 4.3.2 | Runtime | JSON-file-backed repository abstractions and persistence. |
+| `NuciLog` | 1.2.5 | Runtime | Structured operation logging. |
+| `NuciLog.Core` | 3.1.2 | Runtime | Logging core and diagnostic context. |
+| `NuciSecurity.HMAC` | 4.1.6 | Runtime | Request/response signing metadata via ordered HMAC fields. |
+| `NuciText.Normalisation` | 1.0.3 | Runtime | Text normalisation utilities. |
+| `NuciText.Obfuscation` | 1.1.3 | Runtime | Text obfuscation utilities. |
 | `NuciWeb.Geolocation` | 1.0.0 | Runtime | IP geolocation lookup and provider response mapping. |
-| `NuciWeb.HTTP` | 1.7.3 | Runtime | HTTP utilities for outbound requests. |
+| `NuciWeb.HTTP` | 2.0.2 | Runtime | HTTP utilities for outbound requests. |
 
 ## ⚙️ GitHub Actions
 
