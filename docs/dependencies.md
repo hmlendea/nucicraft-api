@@ -24,21 +24,21 @@
 | Package | Version | Architectural Role |
 |---------|---------|--------------------|
 | MineStat | 3.1.2 | Minecraft Java legacy server-list status client. |
-| NuciAPI | 3.6.1 | Shared API requests, responses, and authorisation primitives. |
-| NuciAPI.Client | 1.2.3 | Typed outbound Universal Name Generator client. |
-| NuciAPI.Controllers | 2.3.1 | `NuciApiController.ProcessRequest` boundary. |
-| NuciAPI.Middleware | 2.0.3 | Base middleware package dependency. |
-| NuciAPI.Middleware.ExceptionHandling | 1.0.2 | HTTP exception translation. |
-| NuciAPI.Middleware.Logging | 1.0.1 | Request logging. |
+| NuciAPI | 3.6.2 | Shared API requests, responses, and authorisation primitives. |
+| NuciAPI.Client | 1.2.4 | Typed outbound Universal Name Generator client. |
+| NuciAPI.Controllers | 2.3.2 | `NuciApiController.ProcessRequest` boundary. |
+| NuciAPI.Middleware | 2.0.4 | Base middleware package dependency. |
+| NuciAPI.Middleware.ExceptionHandling | 1.0.3 | HTTP exception translation. |
+| NuciAPI.Middleware.Logging | 1.1.0 | Request logging. |
 | NuciAPI.Middleware.Security | 1.3.0 | Scanner-protection and geolocation-blacklist registration and middleware. |
-| NuciDAL | 3.2.1 | Repository contracts, entity base, and JSON adapter. |
-| NuciLog | 1.2.1 | Logger implementation and settings registration. |
-| NuciLog.Core | 3.1.0 | Logger interfaces, operations, statuses, and context types. |
-| NuciSecurity.HMAC | 4.1.3 | HMAC order and ignore annotations. |
-| NuciText.Normalisation | 1.0.1 | Registered normaliser utility. |
-| NuciText.Obfuscation | 1.1.1 | Registered obfuscator utility. |
+| NuciDAL | 4.3.2 | Repository contracts, entity base, and JSON adapter. |
+| NuciLog | 1.2.5 | Logger implementation and settings registration. |
+| NuciLog.Core | 3.1.2 | Logger interfaces, operations, statuses, and context types. |
+| NuciSecurity.HMAC | 4.1.6 | HMAC order and ignore annotations. |
+| NuciText.Normalisation | 1.0.3 | Registered normaliser utility. |
+| NuciText.Obfuscation | 1.1.3 | Registered obfuscator utility. |
 | NuciWeb.Geolocation | 1.0.0 | IP geolocation lookup and provider response mapping. |
-| NuciWeb.HTTP | 1.7.3 | HTTP client creation for outbound requests. |
+| NuciWeb.HTTP | 2.0.2 | HTTP client creation for outbound requests. |
 
 Versions are explicit and not centralised through shared package properties.
 
@@ -135,12 +135,13 @@ If this use remains intentional, a direct package reference can make ownership e
 
 | Package | Version | Role |
 |---------|---------|------|
-| Microsoft.NET.Test.Sdk | 18.10.1 | Test discovery and execution. |
-| NUnit | 4.6.1 | Test framework and assertions. |
-| NUnit3TestAdapter | 6.3.0 | NUnit integration with .NET test tooling. |
-| Moq | 4.20.72 | Repository, service, client, environment, and context doubles. |
-| Microsoft.AspNetCore.Mvc.Testing | 10.0.0 | `WebApplicationFactory<Program>`. |
-| Microsoft.AspNetCore.TestHost | 10.0.0 | In-memory ASP.NET Core server. |
+| Microsoft.NET.Test.Sdk | 18.13.0 | Test discovery and execution. |
+| NUnit | 5.0.0 | Test framework and assertions. |
+| NUnit3TestAdapter | 6.4.0 | NUnit integration with .NET test tooling. |
+| Moq | 4.21.0 | Repository, service, client, environment, and context doubles. |
+| Microsoft.AspNetCore.Mvc.Testing | 10.0.16 | `WebApplicationFactory<Program>`. |
+| Microsoft.AspNetCore.TestHost | 10.0.16 | In-memory ASP.NET Core server. |
+| Microsoft.AspNetCore.WebUtilities | 10.0.16 | Transitive dependency pinned directly to remediate a reported vulnerability. |
 
 The unit-test project also references NuciDAL and NuciLog.Core directly because test source uses their interfaces and types.
 
